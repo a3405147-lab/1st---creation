@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교사를 위한 NotebookLM 완벽 가이드</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS (via CDN for styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #4285F4, #34A853);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        /* Tab Styles */
+        .tab-btn.active {
+            border-bottom: 3px solid #4285F4;
+            color: #1a73e8;
+            font-weight: 700;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-book-open text-blue-600 text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-tight">NotebookLM <span class="text-gray-500 font-normal text-sm ml-1">for Teachers</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#intro" class="text-gray-600 hover:text-blue-600 font-medium">소개</a>
+                    <a href="#practice" class="text-gray-600 hover:text-blue-600 font-medium">실습 가이드</a>
+                    <a href="#usecase" class="text-gray-600 hover:text-blue-600 font-medium">사용 사례</a>
+                    <a href="#tips" class="text-gray-600 hover:text-blue-600 font-medium">꿀팁 & 확장</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="intro" class="hero-bg py-20">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide">Google AI Tool</span>
+            <h1 class="text-4xl md:text-5xl font-black mt-4 mb-6 leading-tight">
+                나만의 AI 연구 보조교사,<br>
+                <span class="gradient-text">NotebookLM</span>
+            </h1>
+            <p class="text-lg text-gray-600 mb-10 max-w-2xl mx-auto">
+                구글이 만든 개인화된 학습 및 리서치 도구입니다.<br>
+                선생님이 업로드한 자료에만 근거하여 답변하므로, <br>
+                <strong>환각(Hallucination)은 최소화</strong>되고 <strong>신뢰도 높은 결과</strong>를 제공합니다.
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <span class="px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-gray-600">#구글</span>
+                <span class="px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-gray-600">#무료</span>
+                <span class="px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-gray-600">#소스기반</span>
+                <span class="px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-gray-600">#학습&리서치</span>
+                <span class="px-3 py-1 bg-white border border-gray-200 rounded-lg text-sm text-gray-600">#콘텐츠제작</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Practice Section (Interactive Tabs) -->
+    <section id="practice" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">🏫 실전! 노트북 만들기</h2>
+            <p class="text-center text-gray-500 mb-10">학교 현장에서 바로 활용할 수 있는 3가지 실습 시나리오</p>
+
+            <!-- Tabs Header -->
+            <div class="flex justify-center border-b border-gray-200 mb-8 overflow-x-auto">
+                <button onclick="openTab('admin')" class="tab-btn active px-6 py-3 text-gray-500 hover:text-blue-500 font-medium whitespace-nowrap focus:outline-none">
+                    📁 업무 노트북 (학폭 등)
+                </button>
+                <button onclick="openTab('class')" class="tab-btn px-6 py-3 text-gray-500 hover:text-blue-500 font-medium whitespace-nowrap focus:outline-none">
+                    🎓 수업 노트북 (수업준비)
+                </button>
+                <button onclick="openTab('learn')" class="tab-btn px-6 py-3 text-gray-500 hover:text-blue-500 font-medium whitespace-nowrap focus:outline-none">
+                    🔍 학습 노트북 (개인연구)
+                </button>
+            </div>
+
+            <!-- Tab 1: Administrative -->
+            <div id="admin" class="tab-content active">
+                <div class="grid md:grid-cols-2 gap-8 items-start">
+                    <div class="bg-blue-50 p-8 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4 text-blue-800"><i class="fa-solid fa-file-pdf mr-2"></i>소스 활용하기</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="bg-blue-200 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center mr-3 text-sm font-bold flex-shrink-0">1</span>
+                                <span><strong>출처 업로드:</strong> 학교폭력 사안처리 가이드북 등 복잡한 PDF 파일을 업로드합니다.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-blue-200 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center mr-3 text-sm font-bold flex-shrink-0">2</span>
+                                <span><strong>채팅으로 질문:</strong> 대화를 통해 소스 내용을 빠르게 파악하고, 실시간으로 팩트 체크를 진행합니다.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="bg-blue-200 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center mr-3 text-sm font-bold flex-shrink-0">3</span>
+                                <span><strong>유용한 답변 저장:</strong> 업무에 필요한 핵심 내용은 '메모' 기능으로 저장해둡니다.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white border border-gray-200 p-8 rounded-2xl shadow-sm">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800"><i class="fa-solid fa-share-nodes mr-2"></i>공유 및 협업</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <p class="font-semibold text-gray-700 mb-1">개인 설정(Custom Instruction)</p>
+                                <p class="text-sm text-gray-600">"너는 학교폭력 전담 교사야. 동료 교사에게 절차를 안내하듯이 답변해줘."와 같이 역할, 목표, 맥락을 설정합니다.</p>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <p class="font-semibold text-gray-700 mb-1">링크 공유</p>
+                                <p class="text-sm text-gray-600">완성된 노트북을 링크 하나로 동료 교사들과 공유하여 업무 매뉴얼로 활용합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Class Prep -->
+            <div id="class" class="tab-content">
+                <div class="mb-8">
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg">
+                        <p class="font-bold text-green-800">💡 핵심 워크플로우</p>
+                        <p class="text-green-700">소스 업로드 → 채팅으로 자료 추출 → 메모로 저장 → 저장된 메모를 다시 소스로 변환 → 수업 자료 생성</p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Col 1 -->
+                    <div class="col-span-1 bg-white shadow-md rounded-xl p-6 card-hover">
+                        <h4 class="text-lg font-bold mb-3 text-indigo-600">1. 설정 및 소스</h4>
+                        <ul class="text-sm space-y-2 text-gray-600">
+                            <li>• <strong>채팅 설정:</strong> 교사/수업 컨설턴트 역할 부여</li>
+                            <li>• <strong>목표:</strong> 수업자료 제작</li>
+                            <li>• <strong>맥락:</strong> 학년, 수준 고려</li>
+                            <li>• <strong>출처:</strong> 교과서 PDF, 교육과정 문서 등</li>
+                        </ul>
+                    </div>
+                    <!-- Col 2 -->
+                    <div class="col-span-2 bg-white shadow-md rounded-xl p-6 card-hover">
+                        <h4 class="text-lg font-bold mb-3 text-indigo-600">2. 스튜디오(Studio) 기능 활용</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong class="block text-gray-800">🎧 오디오 개요</strong>
+                                <span class="text-xs text-gray-500">거꾸로 학습 예습 자료, 복습용 팟캐스트</span>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong class="block text-gray-800">📽️ 동영상 개요</strong>
+                                <span class="text-xs text-gray-500">수업 진행 PPT 설명 영상 (시청각 학습)</span>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong class="block text-gray-800">🧠 마인드맵</strong>
+                                <span class="text-xs text-gray-500">단원 전체 흐름 및 내용 파악</span>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong class="block text-gray-800">📝 퀴즈/플래시카드</strong>
+                                <span class="text-xs text-gray-500">형성평가 문제, 핵심개념 복습</span>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong class="block text-gray-800">📊 인포그래픽</strong>
+                                <span class="text-xs text-gray-500">핵심 내용 시각화 및 정리 자료</span>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded">
+                                <strong class="block text-gray-800">📑 슬라이드 덱</strong>
+                                <span class="text-xs text-gray-500">수업용 PPT 초안, 인물 등장 퀴즈 형식 등</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Learning -->
+            <div id="learn" class="tab-content">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 flex items-center"><i class="fa-solid fa-robot text-purple-600 mr-2"></i> 스마트 리서치 기능</h3>
+                        <div class="space-y-4">
+                            <div class="border border-purple-100 p-4 rounded-xl hover:bg-purple-50 transition">
+                                <h4 class="font-bold text-gray-800">⚡ Fast Research</h4>
+                                <p class="text-sm text-gray-600 mt-1">구글이 사용자가 원하는 다양한 소스를 자동으로 한 번에 10개씩 추천해주는 기능입니다.</p>
+                            </div>
+                            <div class="border border-purple-100 p-4 rounded-xl hover:bg-purple-50 transition">
+                                <h4 class="font-bold text-gray-800">🕵️ Deep Research</h4>
+                                <p class="text-sm text-gray-600 mt-1">질문 하나에 스스로 탐색 계획을 세우고, 검증된 정보만 수집·분석하여 정확한 근거(출처)를 갖춘 맞춤형 보고서를 제공하는 '올인원 리서치 자동화' 기능입니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 flex items-center"><i class="fa-solid fa-layer-group text-purple-600 mr-2"></i> 다양한 소스 추가</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2 bg-gray-50 p-6 rounded-xl">
+                            <li><strong>유튜브 링크:</strong> 영상 내용을 텍스트로 분석</li>
+                            <li><strong>웹페이지 링크:</strong> URL만 입력하면 내용 흡수</li>
+                            <li><strong>클립보드 텍스트:</strong> 복사하여 붙여넣기</li>
+                        </ul>
+                        <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+                            <strong>⚠️ 주의사항:</strong> AI가 제공하는 자료를 100% 신뢰하지 말고, 제공된 소스별로 원문을 살펴보고 선별할 필요가 있습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases Section -->
+    <section id="usecase" class="py-16 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">📚 활용 분야 (Use Cases)</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Case 1: Work -->
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover border-t-4 border-blue-500">
+                    <div class="text-center mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto text-blue-600 text-xl">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mt-2">업무</h3>
+                    </div>
+                    <ul class="space-y-2 text-gray-600 text-sm">
+                        <li>✅ 학교폭력사안처리 가이드북 분석</li>
+                        <li>✅ 학교생활기록부 기재요령 숙지</li>
+                        <li>✅ 전입/신규 교사를 위한 학교 길라잡이</li>
+                        <li>✅ 학교 규정집 챗봇 제작</li>
+                        <li>✅ 개인 업무별 매뉴얼 정리</li>
+                    </ul>
+                </div>
+
+                <!-- Case 2: Class -->
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover border-t-4 border-green-500">
+                    <div class="text-center mb-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto text-green-600 text-xl">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mt-2">수업</h3>
+                    </div>
+                    <ul class="space-y-2 text-gray-600 text-sm">
+                        <li>✅ 수업 콘텐츠(퀴즈, 요약) 제작</li>
+                        <li>✅ 교과 수업용 학생자기주도학습 노트</li>
+                        <li>✅ 탐구 수업(동아리, R&E) 노트 제작</li>
+                        <li>✅ 신입생 및 학부모 안내 자료</li>
+                        <li>✅ 고교학점제 과목 선택 길라잡이</li>
+                    </ul>
+                </div>
+
+                <!-- Case 3: Interest -->
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover border-t-4 border-purple-500">
+                    <div class="text-center mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto text-purple-600 text-xl">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mt-2">학습</h3>
+                    </div>
+                    <ul class="space-y-2 text-gray-600 text-sm">
+                        <li>✅ 다양한 AI 서비스 탐색 및 공부</li>
+                        <li>✅ 입시/진로 정보 분석</li>
+                        <li>✅ 주식/경제 리포트 분석</li>
+                        <li>✅ 건강/질병 정보 스크랩</li>
+                        <li>✅ 내가 공부하고 싶은 모든 분야</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tips Section -->
+    <section id="tips" class="py-16 bg-white">
+        <div class="max-w-5xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-10"><i class="fa-solid fa-star text-yellow-400 mr-2"></i> 전문가의 꿀팁 (Pro Tips)</h2>
+            
+            <div class="space-y-6">
+                <!-- Tip Item -->
+                <div class="flex flex-col md:flex-row gap-4 p-5 border border-gray-100 rounded-xl hover:shadow-md transition">
+                    <div class="flex-shrink-0">
+                        <span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded text-sm">TIP 1</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg">효율적인 소스 탐색 전략</h4>
+                        <p class="text-gray-600 text-sm mt-1">'자료 종류', '생성 일자' 등 원하는 정보를 구체적으로 제공하면 관련 자료를 더 빠르고 정확하게 찾을 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <!-- Tip Item -->
+                <div class="flex flex-col md:flex-row gap-4 p-5 border border-gray-100 rounded-xl hover:shadow-md transition">
+                    <div class="flex-shrink-0">
+                        <span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded text-sm">TIP 2</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg">웹 임포터 확장 프로그램 활용</h4>
+                        <p class="text-gray-600 text-sm mt-1">크롬 확장 프로그램('NotebookLM 웹 가져오기 도구')을 설치하면, 웹 서핑 중 발견한 자료를 클릭 한 번으로 간편하게 업로드할 수 있습니다.</p>
+                        <a href="https://chromewebstore.google.com" target="_blank" class="inline-block mt-2 text-blue-500 text-xs hover:underline"><i class="fa-solid fa-link"></i> 크롬 웹스토어 바로가기</a>
+                    </div>
+                </div>
+
+                <!-- Tip Item -->
+                <div class="flex flex-col md:flex-row gap-4 p-5 border border-gray-100 rounded-xl hover:shadow-md transition">
+                    <div class="flex-shrink-0">
+                        <span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded text-sm">TIP 3</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg">스크립트 재활용</h4>
+                        <p class="text-gray-600 text-sm mt-1">스튜디오에서 생성된 오디오나 비디오 파일의 스크립트(대본)도 새로운 소스로 재활용하여 분석의 폭을 넓힐 수 있습니다.</p>
+                    </div>
+                </div>
+
+                 <!-- Tip Item -->
+                <div class="flex flex-col md:flex-row gap-4 p-5 border border-gray-100 rounded-xl hover:shadow-md transition">
+                    <div class="flex-shrink-0">
+                        <span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded text-sm">TIP 4</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg">Gemini와의 연동</h4>
+                        <p class="text-gray-600 text-sm mt-1">NotebookLM에서 1차로 정리한 사실 기반 자료를 Gemini를 포함한 다른 AI로 보내 추가적인 후속 작업(창의적 글쓰기 등)을 할 수 있습니다.</p>
+                    </div>
+                </div>
+
+                <!-- Premium Feature -->
+                <div class="bg-gradient-to-r from-gray-800 to-gray-700 text-white p-6 rounded-xl mt-8">
+                    <h4 class="font-bold text-lg flex items-center"><i class="fa-solid fa-crown text-yellow-400 mr-2"></i> 유료 구독자 기능 (Plus)</h4>
+                    <p class="text-sm text-gray-300 mt-2 leading-relaxed">
+                        유료 구독자는 무료 버전 대비 <strong>5배 늘어난 500개의 노트북</strong>과 노트북당 <strong>300개의 소스</strong>를 활용해 방대한 자료를 한곳에서 관리할 수 있습니다.<br>
+                        특히 하루 질문 한도가 10배로 늘어나고, 딥리서치 및 멀티미디어 생성 횟수가 대폭 확대되어 중단 없는 연구가 가능합니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 py-8 mt-12 border-t border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-gray-500 text-sm">
+                NotebookLM Training Material for Teachers<br>
+                Based on Google NotebookLM Guide Map
+            </p>
+            <div class="mt-4 text-gray-400 text-xs">
+                &copy; 2025 AI Education Guide. All rights reserved. Made by JJS.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Tabs -->
+    <script>
+        function openTab(tabName) {
+            // Hide all tab contents
+            var i, tabContent, tabBtns;
+            tabContent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabContent.length; i++) {
+                tabContent[i].style.display = "none";
+                tabContent[i].classList.remove("active");
+            }
+
+            // Remove active class from all buttons
+            tabBtns = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tabBtns.length; i++) {
+                tabBtns[i].classList.remove("active");
+                tabBtns[i].classList.remove("border-blue-500");
+                tabBtns[i].classList.remove("text-blue-600");
+                tabBtns[i].classList.add("text-gray-500");
+            }
+
+            // Show the current tab, and add an "active" class to the button that opened the tab
+            document.getElementById(tabName).style.display = "block";
+            setTimeout(() => {
+                document.getElementById(tabName).classList.add("active");
+            }, 10);
+            
+            // Add active styling to button
+            event.currentTarget.classList.add("active");
+            event.currentTarget.classList.remove("text-gray-500");
+            event.currentTarget.classList.add("text-blue-600");
+        }
+    </script>
+</body>
+</html>
